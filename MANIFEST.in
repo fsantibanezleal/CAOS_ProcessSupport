@@ -1,0 +1,5 @@
+include VERSION CHANGELOG.md LICENSE requirements-test.txt requirements-build.txt
+recursive-include docs *.md *.json
+recursive-include tests *.py
+recursive-include scripts *.ps1 *.sh *.py
+global-exclude *.py[cod]
