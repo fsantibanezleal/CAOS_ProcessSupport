@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "status": "frozen-design-not-run",
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "geomet": {
+    "outer_source_split": "groupkfold5-hole-v1 from source admission",
+    "role_assignment": "For each outer fold k, TEST=fold k, VALIDATION=fold(k+1)%5, CALIBRATION=fold(k+2)%5, TRAIN=remaining two folds. No role assignment reads target values.",
+    "inner": "GroupKFold(n_splits=3) on TRAIN source-hole ids only; groups never split; preprocessing fitted inside each inner TRAIN.",
+    "final_fit": "Refit chosen configuration on TRAIN only; VALIDATION not merged back because CALIBRATION and outer-test protocol remain fixed.",
+    "small_calibration": "If ceil((ncal+1)*0.9)>ncal, 90 percent finite split-conformal interval is unsupported and explicitly refused, not interpolated.",
+    "comparison_uncertainty": "Collect each original sample out-of-fold once; resample whole source holes 1000 times, seed 20261130, paired methods, 95 percent percentile interval; no target-leaking reselection."
+  },
+  "hydraulic": {
+    "source_recipe_sha256": "c9d6d7c325f9e4b70c3c75f1369a5b6d888cdbe7de15f152a3a008ff4e2c25e7",
+    "primary_seed": 20261130,
+    "stable_counts": {
+      "train": 879,
+      "validation": 210,
+      "calibration": 150,
+      "test": 210
+    },
+    "group": "Complete four-induced-condition configuration;144groups, every derivative follows group",
+    "inner_folds": 5,
+    "normal_for_anomaly": "cooler 100, stable 0 within TRAIN or CAL roles respectively; other component faults remain labelled covariates, not universal healthy status",
+    "sensitivity": "Source cycle-order25/50block group splits with separately frozen seeds; not wallclock forecast."
+  },
+  "flotation": {
+    "task": "retrospective next-hour silica forecast",
+    "counts": {
+      "train": 2045,
+      "validation": 601,
+      "calibration": 355,
+      "test": 561
+    },
+    "boundary_purge_h": 48,
+    "groups": "Every repeated source-assay label run stays in one partition; sourcehour timezone/availabilityunknown.",
+    "inner": "Three forward inner folds within outerTRAIN only, 48 hour purges and same labelrun grouping.",
+    "uncertainty": "Partition the full retained TEST population into nonoverlapping consecutive 24 hour blocks inside each gap-free source-time run. If a tentative boundary splits an assay labelrun, extend through its end; retain every trailing shorter block. Blocks may contain multiple labelrun groups. Every retained TEST row belongs to exactly one block. Resample the same number of whole blocks with replacement 1000 times, seed 20261130, paired methods; recompute row-weighted scores from all selected rows. Report block lengths, coverage=100 percent, count and effective sample sizes; fewerthan 2 blocks gives unavailableCI. Never select only long constant-label runs.",
+    "no_online_claim": true
+  },
+  "transport": {
+    "grid_minutes": 5,
+    "lags": 13,
+    "features": [
+      "ore_hardness_index",
+      "feed_setpoint_tph",
+      "water_setpoint_m3h",
+      "pump_speed_fraction"
+    ],
+    "outputs": [
+      "feed_tph",
+      "concentrate_tph",
+      "tailings_tph"
+    ],
+    "balance_matrix": [
+      [
+        1,
+        -1,
+        -1
+      ]
+    ],
+    "boundary_purge_bins": 18,
+    "support_width_max_bins": 6,
+    "truth_scope": "Truekernel,noiselesslatentstates and unreleased targets evaluation-only; same observed metadata supplied to comparisons."
+  }
+}

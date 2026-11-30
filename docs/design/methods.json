@@ -1,0 +1,374 @@
+{
+  "schema_version": "1.0.0",
+  "methods": [
+    {
+      "id": "M-01",
+      "tier": "classical",
+      "method": "Support-weighted compositing",
+      "implementation": "processsupport.support.composite",
+      "operation_id": "support.composite.v1",
+      "eligible_tasks": [
+        "support"
+      ],
+      "fit_budget": "No fit; exact declared mass, length or duration weights.",
+      "acceptance": "Independent two-interval mean 2.5; constant-field and unit-invariance errors<=1e-10.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m01.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-02",
+      "tier": "classical",
+      "method": "Availability-aware as-of alignment",
+      "implementation": "processsupport.alignment.asof",
+      "operation_id": "time.align.v1",
+      "eligible_tasks": [
+        "alignment"
+      ],
+      "fit_budget": "No fit; max-age task-declared; unknown-release always excluded.",
+      "acceptance": "Every accepted release<=decision; unknown/bounded/DST negative controls correctly refused.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m02.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-03",
+      "tier": "classical",
+      "method": "Training-mean prediction",
+      "implementation": "sklearn.dummy.DummyRegressor",
+      "operation_id": "model.baseline.v1",
+      "eligible_tasks": [
+        "cooler-regression",
+        "geomet-lct",
+        "geomet-bwi",
+        "dynamic-response",
+        "flotation-retrospective-forecast",
+        "spatial"
+      ],
+      "fit_budget": "strategy=mean; train labels only; no tuning.",
+      "acceptance": "Prediction equals training mean; same held-out ids and metrics as learned peers.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m03.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-04",
+      "tier": "classical",
+      "method": "Persistence prediction",
+      "implementation": "processsupport.baselines.persistence",
+      "operation_id": "model.baseline.v1",
+      "eligible_tasks": [
+        "dynamic-response"
+      ],
+      "fit_budget": "Last observed released target, no fit; no prediction when no valid predecessor.",
+      "acceptance": "Forward-only source; equal constant-series oracle; inapplicable to unordered hydraulic cycles.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m04.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-05",
+      "tier": "classical",
+      "method": "Ridge regression",
+      "implementation": "sklearn.linear_model.Ridge",
+      "operation_id": "model.predict.v1",
+      "eligible_tasks": [
+        "cooler-regression",
+        "geomet-lct",
+        "geomet-bwi",
+        "dynamic-response",
+        "flotation-retrospective-forecast"
+      ],
+      "fit_budget": "Training-median imputer+StandardScaler; alpha=[0.001, 0.01, 0.1, 1, 10, 100, 1000]; source-manifest inner folds:5 forUCI, 3 for smallGeoMet.",
+      "acceptance": "Actual fitted checkpoint and frozen feature order; predictions match reloaded checkpoint<=1e-10.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m05.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-06",
+      "tier": "classical",
+      "method": "Inverse-distance weighting",
+      "implementation": "processsupport.spatial.idw",
+      "operation_id": "spatial.estimate.v1",
+      "eligible_tasks": [
+        "spatial"
+      ],
+      "fit_budget": "Power[1, 2, 3], neighbors[8, 16, 32], grouped-hole validation; metric coordinates only. Documented common local-metric metre frame allowed without known EPSG; no reprojection or measured-trajectory claim.",
+      "acceptance": "Exact sample interpolation with zero-distance rule; held-out holes, no coordinate or support invention. Coincident supports with matching target values aggregate by documented support weight; conflicting values refuse exact interpolation until a declared replicate/noise policy is supplied.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m06.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-07",
+      "tier": "classical",
+      "method": "Ordinary kriging",
+      "implementation": "pykrige.ok.OrdinaryKriging (declared 2D task); pykrige.ok3d.OrdinaryKriging3D (separately declared 3D task)",
+      "operation_id": "spatial.estimate.v1",
+      "eligible_tasks": [
+        "spatial"
+      ],
+      "fit_budget": "Spherical/exponential/Gaussian variograms; six training-only lag bins; range/sill/nugget fitted on TRAIN, three candidates. Primary Rocklea task predicts length-weighted hole-mean SiO2 at collarXY using the 2D API; authored vertical-midpoint geometry is a separate explicitly assumed illustration, never measured 3 Dtruth.",
+      "acceptance": "Symmetric covariance, weights sum 1, nonnegative variance within rounding; held-out-hole coverage reported.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m07.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-08",
+      "tier": "classical",
+      "method": "Constrained weighted least-squares reconciliation",
+      "implementation": "processsupport.reconciliation.reconcile",
+      "operation_id": "balance.reconcile.v1",
+      "eligible_tasks": [
+        "balance",
+        "resource-balance",
+        "lot-accounting"
+      ],
+      "fit_budget": "Positive-definite declared covariance; affine constraints; scipy.optimize.minimize SLSQP nonnegative state if requested.",
+      "acceptance": "Feasible analytic affine oracle<=1e-8 standardized; deliberate gross errors flagged, not hidden by constraints.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m08.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-09",
+      "tier": "classical",
+      "method": "Linear dynamic state observer",
+      "implementation": "processsupport.observer.kalman",
+      "operation_id": "observer.estimate.v1",
+      "eligible_tasks": [
+        "dynamic-balance"
+      ],
+      "fit_budget": "Known F/H and Q/R; Joseph covariance update; initial state/covariance declared; no target-derived test fitting.",
+      "acceptance": "Analytic zero-noise trajectory; covariance PSD; innovation and mass-balance residuals retained.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m09.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-10",
+      "tier": "classical",
+      "method": "Rosin-Rammler particle-size fit",
+      "implementation": "processsupport.particles.fit_rosin_rammler",
+      "operation_id": "size.energy.v1",
+      "eligible_tasks": [
+        "particle-size"
+      ],
+      "fit_budget": "Constrained scipy.optimize.least_squares; positive scale and shape; max_nfev2000; no censor-to-zero conversion.",
+      "acceptance": "Monotone cumulative fit and manufactured quantile oracle; parameter sensitivity and residuals reported.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m10.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-11",
+      "tier": "classical",
+      "method": "Bond energy relation",
+      "implementation": "processsupport.energy.bond",
+      "operation_id": "size.energy.v1",
+      "eligible_tasks": [
+        "comminution-energy"
+      ],
+      "fit_budget": "Explicit work index kWh/t and F80/P80 micrometres; no fit unless calibrated with named test.",
+      "acceptance": "10 Wi(1/sqrt(P80)-1/sqrt(F80)); F80>P80; unit conversion test; no plant calibration claim.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m11.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-12",
+      "tier": "classical",
+      "method": "Batch flotation rate models",
+      "implementation": "processsupport.kinetics.fit_flotation",
+      "operation_id": "flotation.fit.v1",
+      "eligible_tasks": [
+        "flotation"
+      ],
+      "fit_budget": "First-order Rinf(1-exp(-kt)) and rectangular rate Rinf[1-(1-exp(-kt))/(kt)]; four log-spaced starts; bounded least squares.",
+      "acceptance": "At least 5 times; bounds, rank and bootstrap intervals; LCT is not a kinetic time series.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m12.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-13",
+      "tier": "classical",
+      "method": "Reduced settling-interface models",
+      "implementation": "processsupport.settling.fit",
+      "operation_id": "settling.fit.v1",
+      "eligible_tasks": [
+        "settling"
+      ],
+      "fit_budget": "Constant-velocity and exponential-interface illustrative models; constrained least squares; no thickener-design claim.",
+      "acceptance": "Mass/water conservation; interface nonincrease; declared compressive regime refuses the reduced velocity law.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m13.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-14",
+      "tier": "classical",
+      "method": "Shrinking-core leaching models",
+      "implementation": "processsupport.kinetics.fit_leach",
+      "operation_id": "leach.fit.v1",
+      "eligible_tasks": [
+        "leaching"
+      ],
+      "fit_budget": "Reaction1-(1-X)^(1/3)=kt; diffusion 1-3(1-X)^(2/3)+2(1-X)=kt; bounded k, max_nfev2000.",
+      "acceptance": "Conversion bounds and manufactured model oracle; parameter profile catches short-window nonidentifiability.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m14.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-15",
+      "tier": "classical",
+      "method": "Network mine-haulage discrete-event simulation",
+      "implementation": "minehaulsim",
+      "operation_id": "haul.simulate.v1",
+      "eligible_tasks": [
+        "haulage"
+      ],
+      "fit_budget": "Released minehaulsim 0.12.1; explicit documented scenario; fixed/minqueue policy adapter; seeds 11, 29, 47.",
+      "acceptance": "Actual event log, event order, nonnegative resources, delivered-mass conservation and policy common-random-number pairing.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m15.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-16",
+      "tier": "sota",
+      "method": "Histogram gradient boosting",
+      "implementation": "sklearn.ensemble.HistGradientBoostingRegressor",
+      "operation_id": "model.predict.v1",
+      "eligible_tasks": [
+        "cooler-regression",
+        "geomet-lct",
+        "geomet-bwi",
+        "dynamic-response",
+        "flotation-retrospective-forecast"
+      ],
+      "fit_budget": "12 candidates: leaves[7, 15, 31]x learning_rate[0.03, 0.1]x l2[0, 1]; max_iter300; max_bins255; early_stopping=False; source-manifest inner folds:5 forUCI, 3 for smallGeoMet. min_samples_leaf=max(2, min(20, floor(inner_training_count/10))) fixed from each training fold only; avoids default 20 collapsing small laboratory fits. No early stopping using test.",
+      "acceptance": "Real fitted trees, equal available inputs and test ids; held-out error, robustness and feature dependence reported.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m16.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-17",
+      "tier": "sota",
+      "method": "Gaussian-process regression",
+      "implementation": "sklearn.gaussian_process.GaussianProcessRegressor",
+      "operation_id": "model.predict.v1",
+      "eligible_tasks": [
+        "cooler-regression",
+        "geomet-lct",
+        "geomet-bwi",
+        "dynamic-response",
+        "flotation-retrospective-forecast"
+      ],
+      "fit_budget": "12 candidates: Matern nu[1.5, 2.5]x initial length[0.5, 1, 2]x white-noise[0.01, 0.1]; normalize_y=True; restarts 2; exact GP at<=1000 train rows. Report all-training and common-1000 subset comparisons separately; equal available information is not an equal training-row count claim.",
+      "acceptance": "Positive predictive variance; uncertainty calibration assessed; fixed seed-only training subset if cap reached; not labelled exact reproduction of an unread 2026 kernel.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m17.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-18",
+      "tier": "sota",
+      "method": "Residual dilated temporal convolution",
+      "implementation": "torch.nn.Conv1d",
+      "operation_id": "maintenance.score.v1",
+      "eligible_tasks": [
+        "cooler-regression",
+        "dynamic-response"
+      ],
+      "fit_budget": "True TCN:4 residual blocks dilations 1, 2, 4, 8, two causalconv each; channels16/32, kernel3/5, dropout0/0.1/0.2=12 candidates; AdamWlr0.001 decay 0.0001, batch 64, max 100epochs, patience 15. Synthetic dynamics uses natural[N, 13, 4]history with hardness/feed/water/pump input names, not padded hydraulicchannels.",
+      "acceptance": "Fitted three-seed checkpoints; no future-in-window causal dependence; physical waveform input[N, 60, 14] for hydraulic task; completed-cycle estimate, never wallclock forecast.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m18.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-19",
+      "tier": "sota",
+      "method": "Dense reconstruction autoencoder",
+      "implementation": "torch.nn.Linear",
+      "operation_id": "maintenance.score.v1",
+      "eligible_tasks": [
+        "cooler-anomaly"
+      ],
+      "fit_budget": "Cooler100 stable TRAIN groups only, not all-four-conditions-normal; other induced faults remain labelled confounders. Training-only nonconstant-feature mask, imputer/scaler; d->64->latent->64->d, ReLU; latent4/8/16 x weight_decay1e-5/1e-3=6 candidates; AdamWlr0.001, batch 64, max 100epochs, patience 15. Threshold from separate cooler 100 stable CAL groups, never test.",
+      "acceptance": "Real trained weights; anomaly threshold from healthyCAL only; ROC/PR and false-positive rate; cooler failure only, not RUL or unseen-machine evidence.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m19.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-20",
+      "tier": "sota",
+      "method": "Split-conformal residual intervals",
+      "implementation": "processsupport.uncertainty.split_conformal",
+      "operation_id": "forecast.interval.v1",
+      "eligible_tasks": [
+        "intervals-offline"
+      ],
+      "fit_budget": "alpha 0.10; finite-sample quantile rank ceil((ncal+1)*(1-alpha)); if rank>ncal interval unbounded and explicitly represented as refused/unsupported.",
+      "acceptance": "Marginal exchangeability assumption explicit; test outcomes never calibrate; coverage and width by regime.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m20.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-21",
+      "tier": "sota",
+      "method": "Adaptive conformal inference with fixed step",
+      "implementation": "processsupport.uncertainty.aci",
+      "operation_id": "forecast.interval.v1",
+      "eligible_tasks": [
+        "intervals-online"
+      ],
+      "fit_budget": "Gibbs-Candes2021 update alpha[t+1]=alpha[t]+gamma*(alpha_target-error[t]); gamma[0.001, 0.01, 0.05] selected onlyvalidation; delayed released outcomes only. Preserve unclipped alpha recursion: alpha<=0 yields explicitly unbounded interval; alpha>=1 yields empty interval using extended quantiles. Never silently clip and claim original algorithm.",
+      "acceptance": "Exact update oracle and late-label exclusion; no conditional safety guarantee; not claimed replication of 2024 adaptive-step extension.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m21.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-22",
+      "tier": "classical",
+      "method": "Kuznetsov fragmentation relation",
+      "implementation": "processsupport.blasting.kuznetsov",
+      "operation_id": "blast.fragmentation.v1",
+      "eligible_tasks": [
+        "fragmentation"
+      ],
+      "fit_budget": "Published empirical equation; explicit coefficient/unit convention recorded; no trained mining-design claim.",
+      "acceptance": "Hand-calculated reference, sensitivity sign, all positive dimensional inputs; unsupported rock/explosive calibration visible.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m22.py::test_vertical_acceptance"
+    },
+    {
+      "id": "BS-1",
+      "tier": "beyond",
+      "method": "Support-aware transport regression",
+      "implementation": "processsupport.transport.SupportTransportRegressor",
+      "operation_id": "transport.fit.v1",
+      "eligible_tasks": [
+        "dynamic-response"
+      ],
+      "fit_budget": "Eight deterministic starts; Ridge response with simplex lag kernel; SLSQP alternating constraints; max 100 alternations and 200 kerneliterations perstep; same 12 validationcandidatebudget asHGB/GP.",
+      "acceptance": "Full held-out synthetic study, shared budgets, ablations, derivative/constraint/profile oracles; unknown support or weak identification refuses; novelty/superiority unverified.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_support_transport.py::test_vertical_acceptance"
+    },
+    {
+      "id": "M-23",
+      "tier": "classical",
+      "method": "Healthy robust standardized-distance anomaly score",
+      "implementation": "processsupport.baselines.healthy_distance",
+      "operation_id": "maintenance.score.v1",
+      "eligible_tasks": [
+        "cooler-anomaly"
+      ],
+      "fit_budget": "Cooler100 stable TRAIN groups only: medians and IQR/1.349 scales; drop constant/zero-IQR features with recorded mask, refusing if none remain. Mean clipped squared standardized distance; threshold from disjoint cooler 100 stable CAL groups at 0.95 quantile. Other induced faults remain labelled confounders.",
+      "acceptance": "Same input/output anomaly interface as autoencoder; checkpoint/provider swap test, training-only location/scales and unit-equivariance.",
+      "status": "specified-not-implemented",
+      "gate": "tests/methods/test_m23.py::test_vertical_acceptance"
+    }
+  ],
+  "public_names_policy": "Internal tier and method ids remain design/evidence metadata, never reader headings.",
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "inner_validation_folds": {
+    "uci447": 5,
+    "geomet": 3,
+    "synthetic-dynamics": 3
+  },
+  "heldout_evaluations": "One final evaluation after feature/split/model freeze per registered study.",
+  "preprocessing_policy": "Fit imputation, nonconstant-feature mask, scaling and any selection on TRAIN folds only. Drop zero-information constant dimensions with recorded mask; changed held-out constant dimensions flagged as OOD. No arbitrary scale 1 followed by a unit-equivariance claim."
+}

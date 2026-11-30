@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "generator": "independent-authored-dry-streams-v1",
+  "evidence_class": "authored-synthetic",
+  "numpy_bitgenerator": "PCG64",
+  "grid_minutes": 5,
+  "grid_points_per_episode": 288,
+  "cold_start_bins": 12,
+  "lag_bins": 13,
+  "repetition_seeds": [
+    11,
+    29,
+    47
+  ],
+  "episode_seed_families": {
+    "train": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005
+    ],
+    "validation": [
+      2000,
+      2001
+    ],
+    "calibration": [
+      3000,
+      3001
+    ],
+    "test": [
+      4000,
+      4001
+    ]
+  },
+  "actual_rng_seed_rule": "family_id*100000+repetition_seed; separate RNGstreams for inputs, kernels, supports, measurementnoise via SeedSequence.spawn(4)",
+  "input_rules": {
+    "ore_hardness_index": {
+      "bounds": [
+        0.5,
+        1.5
+      ],
+      "step_bins": 24,
+      "sensor_sigma": 0.005
+    },
+    "feed_setpoint_tph": {
+      "bounds": [
+        80,
+        160
+      ],
+      "step_bins": 12,
+      "sensor_sigma": 1
+    },
+    "water_setpoint_m3h": {
+      "bounds": [
+        40,
+        100
+      ],
+      "step_bins": 18,
+      "sensor_sigma": 0.5
+    },
+    "pump_speed_fraction": {
+      "bounds": [
+        0.4,
+        1.0
+      ],
+      "step_bins": 6,
+      "sensor_sigma": 0.005
+    }
+  },
+  "input_distribution": "Independent uniform step heights on declared bounds; previous height held within step. Gaussian sensornoise is added after trueinputs, then clipped to physical bounds; noisy inputs only enter fit.",
+  "available_regime_rule": "r=0 if observed hardness<1 else1; this observablelabel is available withinput, never truelatentkernel",
+  "nominal_true_kernel": {
+    "regime0": {
+      "shape": "truncated-discrete-gaussian",
+      "mean_bins": 2,
+      "sigma_bins": 1.25
+    },
+    "regime1": {
+      "shape": "truncated-discrete-gaussian",
+      "mean_bins": 5,
+      "sigma_bins": 1.75
+    },
+    "normalize": "nonnegative weights normalized over0..12"
+  },
+  "true_response": "From true transportedinputs u: F=max(0, u_feed); eta=0.10+0.25*sigmoid(1.5*(u_hardness-1)-0.015*(u_water-70)+0.8*(u_pump-0.7)); C=F*eta; T=F-C. This independently authored nonlinear mass-yield law is not fitted plant physics.",
+  "support_rule": "After12cold-startbins, cover the remaining 276 bins sequentially with independent uniformly selected widths 1, 3, 6; finalwidth=min(chosen, remaining). H has duration weights1/width, no support overlaps episode boundary.",
+  "target_noise_sigma_tph": [
+    2,
+    1,
+    2
+  ],
+  "target_noise": "Independent zero-mean Gaussian after Haveraging; sigma fixed byquantity, not computed from hidden/test truth.",
+  "target_available_after_support_bins": 6,
+  "decision_time": "Supportend; all source input histories known bythen, target released 30 minuteslater; completed-supportnowcast, not forecast of unseen actuator action",
+  "balance_matrix": [
+    [
+      1,
+      -1,
+      -1
+    ]
+  ],
+  "balance_target": 0,
+  "balance_sigma_tph": 5,
+  "variants": {
+    "nominal": "Independent specified excitation and stationary regimekernels.",
+    "weak-excitation": "All four trueinputs fixed at midpointbounds for wholeepisode; no transportidentification expected.",
+    "unknown-support": "Erase Hforfitinterface only, preserving evaluationtruthseparately; mustrefuse.",
+    "regime-delay": "At t>=144, add3binshift to kernelmean withoutchanging availableorecategory; exposes unmodeled withinregime change.",
+    "bimodal-transport": "Each kernel=0.5*Gaussian(mean1,sigma0.7)+0.5*Gaussian(mean9,sigma1.2), truncatednormalized; regime1 shiftsmeans+1.",
+    "balance-error": "Add+5t/hbias to observedfeedtarget aftersupport; underlyingtruthstillconserves. Biasisnotprovidedtofit; intendedgrossmeasurementstress."
+  },
+  "partition_policy": "Whole independent seed-familyepisodes are disjoint. Any additional within-episode validation must purge 18 bins around boundaries; no support/windowcrossing.",
+  "fit_exposure": "Only noisyobservedX, knownH, fixed instrument sigmas, available input regime and physicalB=0; no truekernel/noiselessflow/testlabels.",
+  "truth_evaluation_only": [
+    "true_transport_kernel",
+    "true_input_without_sensornoise",
+    "noiseless_flow",
+    "gross_bias_mask"
+  ]
+}
