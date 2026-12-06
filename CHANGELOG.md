@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.01.001] - 2026-12-06
+
+### Fixed
+
+- Use absolute public documentation links in the package description so links resolve from PyPI and GitHub.
+
+The numerical implementations and existing transport serialized-state format are unchanged from0.1.0. The installed distribution/version constant is0.1.1; the transport state's existing0.1.0 compatibility marker remains unchanged. Original0.1.0 artifacts and scientific environments retain their identities.
+
 ## [0.01.000] - 2026-12-06
 
 ### Added

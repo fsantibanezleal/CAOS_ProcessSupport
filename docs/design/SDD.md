@@ -1,6 +1,6 @@
 # ProcessSupport numerical design
 
-Version 1.0.0. The numerical component is independently installable as processsupport 0.1.0. Its boundary accepts explicitly declared observations, histories, support weights, physical units and available information. It returns numerical results with diagnostics or a typed refusal. It neither retrieves hidden simulator truth nor invokes a product pipeline.
+Version 1.0.0. The numerical component is independently installable as processsupport 0.1.1. Its boundary accepts explicitly declared observations, histories, support weights, physical units and available information. It returns numerical results with diagnostics or a typed refusal. It neither retrieves hidden simulator truth nor invokes a product pipeline. The metadata-only0.1.1 patch retains the existing transport serialized-state0.1.0 compatibility marker; it does not rewrite historical model provenance or change the numerical implementation.
 
 ## Ownership and non-goals
 

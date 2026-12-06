@@ -1,4 +1,4 @@
-# ProcessSupport API 0.1.0
+# ProcessSupport API 0.1.1
 
 This is the frozen integration interface for the independent numerical library. Numerical arrays use NumPy float64. No function reads a model, source or split from a global directory. Units, source-row identities, physical support and information availability are caller-declared, validated and retained. Empty, nonfinite, incompatible, singular, unidentifiable and unsupported inputs never become a fabricated solution.
 
